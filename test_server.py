@@ -22,6 +22,33 @@ def get_server_thread() -> ServerThread:
         raise Exception('ServerThread not found')
 
 
+def test_server_thread_start() -> None:
+    """Тестирование запуска потока."""
+
+    cmd = CommandMock()
+    StartServerCommand([cmd]).execute()
+
+    server_thread: ServerThread = get_server_thread()
+    server_thread.stop()
+    server_thread.join(timeout=0.5)
+
+    assert isinstance(server_thread, ServerThread), 'Полученный поток должен быть типа ServerThread'
+
+
+def test_event_synchronization() -> None:
+    """Тестирование событий синхронизации."""
+
+    cmd = CommandMock()
+    StartServerCommand([cmd]).execute()
+
+    server_thread: ServerThread = get_server_thread()
+
+    server_thread.stop()
+    server_thread.join(timeout=0.5)
+
+    assert server_thread.started_event.is_set() == False, 'Событие должно быть равно False'
+
+
 def test_server_with_command() -> None:
     """Тестирование запуска потока с тестовыми командами."""
 
@@ -30,6 +57,7 @@ def test_server_with_command() -> None:
 
     server_thread: ServerThread = get_server_thread()
     server_thread.stop()
+    server_thread.join(timeout=0.5)
 
     result = cmd.count_called
     expected_result = 2
@@ -47,7 +75,6 @@ def test_server_with_hard_stop_command() -> None:
     expected_result = 2
 
     assert result == expected_result, f'Ожидаемый результат: {expected_result}, полученный результат: {result}'
-
 
 
 def test_server_with_soft_stop_command() -> None:
